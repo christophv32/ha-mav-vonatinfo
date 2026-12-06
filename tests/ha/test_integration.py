@@ -27,7 +27,7 @@ USER_INPUT = {
     "scan_interval": 5,
     "active_from": "00:00:00",
     "active_to": "23:59:00",
-    "workdays_only": False,
+    "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     "news_keywords": "",
     "news_hours": 6,
 }
@@ -120,14 +120,14 @@ async def test_flow_and_sensors(hass: HomeAssistant, mock_api, no_frontend, free
         opt["flow_id"],
         {
             **{k: USER_INPUT[k] for k in ("count", "scan_interval", "active_from", "active_to")},
-            "workdays_only": True,
+            "days": ["mon", "tue", "wed", "thu", "fri"],
             "news_keywords": "Z50, Cegléd",
             "news_hours": 6,
         },
     )
     assert opt["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    # 2026-12-07 is a Monday, so still active
+    # 2026-12-07 is a Monday, so still active with Mon–Fri
     assert hass.states.get(ids["next_departure"]).attributes["active"] is True
     titles = [n["title"] for n in hass.states.get(ids["line_disruption"]).attributes["news"]]
     assert titles == ["A ceglédi vonalon késések", "Vágányzár Fót és Vácrátót között"]
@@ -142,3 +142,30 @@ async def test_unknown_station(hass: HomeAssistant, mock_api, no_frontend):
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"from_station": "station_not_found"}
+
+
+async def test_no_days_selected(hass: HomeAssistant, mock_api, no_frontend):
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**USER_INPUT, "days": []}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"days": "no_days"}
+
+
+async def test_inactive_day_makes_no_request(hass: HomeAssistant, mock_api, no_frontend, freezer):
+    freezer.move_to("2026-12-12 07:00:00+01:00")  # Saturday
+    await hass.config.async_update(time_zone="Europe/Budapest")
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**USER_INPUT, "days": ["mon", "tue", "wed", "thu", "fri"]}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    state = hass.states.get("sensor.budapest_nyugati_fot_next_departure")
+    assert state.attributes["active"] is False
+    assert state.attributes["departures"] == []
