@@ -11,13 +11,17 @@
           "scan_interval": "Frissítés gyakorisága (perc)",
           "active_from": "Lekérdezés ettől",
           "active_to": "Lekérdezés eddig",
-          "workdays_only": "Csak hétköznap"
+          "workdays_only": "Csak hétköznap",
+          "news_keywords": "MÁVINFORM kulcsszavak (opcionális)",
+          "news_hours": "MÁVINFORM: ennél frissebb hírek (óra)"
         },
         "data_description": {
           "from_station": "Pontosan úgy, ahogy a vonatinfo.mav.hu keresőjében szerepel, pl. Budapest-Nyugati",
           "to_station": "Ha megadod, csak az ide is megálló vonatok jelennek meg, érkezési idővel",
           "scan_interval": "Kérjük, ne kérdezd túl sűrűn a MÁV szerverét",
-          "active_from": "Ezen az időablakon kívül nincs lekérdezés"
+          "active_from": "Ezen az időablakon kívül nincs lekérdezés",
+          "news_keywords": "Vesszővel elválasztva, pl. vonalszámok (S70, Z50) vagy további állomásnevek. A megadott állomásneveket (a budapesti végállomások kivételével) mindig figyeli.",
+          "news_hours": "Az ennél régebbi híreket nem veszi figyelembe. 0 = MÁVINFORM kikapcsolva."
         }
       }
     },
@@ -38,11 +42,15 @@
           "scan_interval": "Frissítés gyakorisága (perc)",
           "active_from": "Lekérdezés ettől",
           "active_to": "Lekérdezés eddig",
-          "workdays_only": "Csak hétköznap"
+          "workdays_only": "Csak hétköznap",
+          "news_keywords": "MÁVINFORM kulcsszavak (opcionális)",
+          "news_hours": "MÁVINFORM: ennél frissebb hírek (óra)"
         },
         "data_description": {
           "scan_interval": "Kérjük, ne kérdezd túl sűrűn a MÁV szerverét",
-          "active_from": "Ezen az időablakon kívül nincs lekérdezés"
+          "active_from": "Ezen az időablakon kívül nincs lekérdezés",
+          "news_keywords": "Vesszővel elválasztva, pl. vonalszámok (S70, Z50) vagy további állomásnevek. A megadott állomásneveket (a budapesti végállomások kivételével) mindig figyeli.",
+          "news_hours": "Az ennél régebbi híreket nem veszi figyelembe. 0 = MÁVINFORM kikapcsolva."
         }
       }
     }
@@ -54,6 +62,11 @@
       },
       "next_delay": {
         "name": "Következő vonat késése"
+      }
+    },
+    "binary_sensor": {
+      "line_disruption": {
+        "name": "Zavar a vonalon"
       }
     }
   }
