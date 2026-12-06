@@ -41,7 +41,7 @@ Másold a `custom_components/mav_vonatinfo` mappát a Home Assistant `config/cus
 | Megjelenített vonatok száma | 1–10 |
 | Frissítés gyakorisága | 5–60 perc, alapérték 5 |
 | Lekérdezés ettől / eddig | Ezen az időablakon kívül nincs lekérdezés (pl. 05:00–23:00) |
-| Csak hétköznap | Hétvégén nem kérdez le |
+| Lekérdezés ezeken a napokon | Kijelölhető, mely napokon frissüljön (alapból minden nap). Pl. csak hétköznap, csak hétvégén, vagy hétfőtől szombatig |
 | MÁVINFORM kulcsszavak | Vesszővel elválasztva, pl. `S70, Z70, Göd` (opcionális) |
 | MÁVINFORM: ennél frissebb hírek | Órában, alapérték 6; `0` = kikapcsolva |
 
