@@ -28,7 +28,23 @@ USER_INPUT = {
     "active_from": "00:00:00",
     "active_to": "23:59:00",
     "workdays_only": False,
+    "news_keywords": "",
+    "news_hours": 6,
 }
+
+
+FEED = (
+    '<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel>'
+    "<item><title>Vágányzár Fót és Vácrátót között</title><link>https://x/1</link>"
+    "<pubDate>Mon, 07 Dec 2026 06:30:00 +0100</pubDate></item>"
+    "<item><title>A ceglédi vonalon késések</title><link>https://x/2</link>"
+    "<pubDate>Mon, 07 Dec 2026 06:40:00 +0100</pubDate></item>"
+    "</channel></rss>"
+)
+
+
+async def _fake_feed(self):
+    return FEED
 
 
 @pytest.fixture
@@ -36,6 +52,9 @@ def mock_api():
     with patch(
         "custom_components.mav_vonatinfo.api.VonatinfoClient.async_get_raw_board",
         _fake_raw,
+    ), patch(
+        "custom_components.mav_vonatinfo.api.VonatinfoClient.async_get_news_feed",
+        _fake_feed,
     ):
         yield
 
@@ -68,7 +87,7 @@ async def test_flow_and_sensors(hass: HomeAssistant, mock_api, no_frontend, free
     ent_reg = er.async_get(hass)
     entities = er.async_entries_for_config_entry(ent_reg, result["result"].entry_id)
     ids = {e.translation_key: e.entity_id for e in entities}
-    assert set(ids) == {"next_departure", "next_delay"}
+    assert set(ids) == {"next_departure", "next_delay", "line_disruption"}
 
     nxt = hass.states.get(ids["next_departure"])
     assert nxt.state == "2026-12-07T06:23:00+00:00"  # 07:23 local, delayed +3
@@ -76,6 +95,13 @@ async def test_flow_and_sensors(hass: HomeAssistant, mock_api, no_frontend, free
     assert [d["train_number"] for d in deps] == ["2510"]
     assert deps[0]["arrival_expected"] == "07:43"
     assert hass.states.get(ids["next_delay"]).state == "3"
+
+    # MÁVINFORM: only the notice that mentions Fót (Budapest termini are not keywords)
+    disruption = hass.states.get(ids["line_disruption"])
+    assert disruption.state == "on"
+    assert disruption.attributes["title"] == "Vágányzár Fót és Vácrátót között"
+    assert disruption.attributes["keywords"] == ["Fót"]
+    assert [n["link"] for n in nxt.attributes["news"]] == ["https://x/1"]
 
     no_frontend.assert_called_once()
     assert CARD_URL in no_frontend.call_args.args[1]
@@ -91,12 +117,20 @@ async def test_flow_and_sensors(hass: HomeAssistant, mock_api, no_frontend, free
     entry = result["result"]
     opt = await hass.config_entries.options.async_init(entry.entry_id)
     opt = await hass.config_entries.options.async_configure(
-        opt["flow_id"], {**{k: USER_INPUT[k] for k in ("count", "scan_interval", "active_from", "active_to")}, "workdays_only": True}
+        opt["flow_id"],
+        {
+            **{k: USER_INPUT[k] for k in ("count", "scan_interval", "active_from", "active_to")},
+            "workdays_only": True,
+            "news_keywords": "Z50, Cegléd",
+            "news_hours": 6,
+        },
     )
     assert opt["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     # 2026-12-07 is a Monday, so still active
     assert hass.states.get(ids["next_departure"]).attributes["active"] is True
+    titles = [n["title"] for n in hass.states.get(ids["line_disruption"]).attributes["news"]]
+    assert titles == ["A ceglédi vonalon késések", "Vágányzár Fót és Vácrátót között"]
 
 
 async def test_unknown_station(hass: HomeAssistant, mock_api, no_frontend):
