@@ -14,7 +14,7 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/christophv32/ha-mav-vonatinfo/issues",
   "requirements": [
-    "defusedxml==0.7.1"
+    "defusedxml>=0.7.1"
   ],
   "version": "0.2.0"
 }
