@@ -14,7 +14,7 @@ from homeassistant.helpers.typing import ConfigType
 from .const import CARD_URL, DOMAIN, VERSION
 from .coordinator import VonatinfoCoordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 

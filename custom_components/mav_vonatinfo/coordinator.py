@@ -17,16 +17,21 @@ from .const import (
     CONF_ACTIVE_TO,
     CONF_COUNT,
     CONF_FROM,
+    CONF_NEWS_HOURS,
+    CONF_NEWS_KEYWORDS,
     CONF_SCAN_INTERVAL,
     CONF_TO,
     CONF_WORKDAYS_ONLY,
     DEFAULT_ACTIVE_FROM,
     DEFAULT_ACTIVE_TO,
     DEFAULT_COUNT,
+    DEFAULT_NEWS_HOURS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    NEWS_REFRESH_MINUTES,
     TIMEZONE,
 )
+from .news import default_keywords, parse_feed, relevant_news, split_keywords
 from .parser import build_departures, parse_board_date
 
 _LOGGER = logging.getLogger(__name__)
@@ -53,6 +58,12 @@ class VonatinfoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.active_to = _parse_time(options.get(CONF_ACTIVE_TO), DEFAULT_ACTIVE_TO)
         self.workdays_only: bool = bool(options.get(CONF_WORKDAYS_ONLY, False))
         self.client = VonatinfoClient(async_get_clientsession(hass))
+        self.news_keywords: list[str] = default_keywords(
+            self.from_station, self.to_station
+        ) + split_keywords(options.get(CONF_NEWS_KEYWORDS))
+        self.news_hours = float(options.get(CONF_NEWS_HOURS, DEFAULT_NEWS_HOURS))
+        self._feed_items: list[dict] = []
+        self._feed_fetched: datetime | None = None
 
         super().__init__(
             hass,
@@ -71,10 +82,40 @@ class VonatinfoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return self.active_from <= current <= self.active_to
         return current >= self.active_from or current <= self.active_to  # over midnight
 
+    async def _async_refresh_news(self, now: datetime) -> list[dict]:
+        """Relevant MÁVINFORM notices; the feed is re-read at most every few minutes."""
+        if not self.news_keywords or self.news_hours <= 0:
+            return []
+        stale = self._feed_fetched is None or now - self._feed_fetched >= timedelta(
+            minutes=NEWS_REFRESH_MINUTES
+        )
+        if stale:
+            try:
+                self._feed_items = parse_feed(await self.client.async_get_news_feed())
+                self._feed_fetched = now
+            except VonatinfoError as err:
+                _LOGGER.warning("MÁVINFORM feed unavailable: %s", err)
+        hits = relevant_news(self._feed_items, self.news_keywords, now, self.news_hours)
+        return [
+            {
+                "title": h["title"],
+                "link": h["link"],
+                "published": h["published"].isoformat() if h["published"] else None,
+                "keyword": h["keyword"],
+            }
+            for h in hits[:5]
+        ]
+
     async def _async_update_data(self) -> dict[str, Any]:
         now = datetime.now(_TZ)
         if not self.is_active(now):
-            return {"active": False, "departures": [], "updated": None, "board_date": None}
+            return {
+                "active": False,
+                "departures": [],
+                "news": [],
+                "updated": None,
+                "board_date": None,
+            }
 
         try:
             raw, from_board = await self.client.async_get_board(self.from_station)
@@ -102,6 +143,7 @@ class VonatinfoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return {
             "active": True,
             "departures": departures,
+            "news": await self._async_refresh_news(now),
             "updated": now.isoformat(timespec="minutes"),
             "board_date": board_date.isoformat(),
         }

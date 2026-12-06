@@ -28,6 +28,8 @@ async def async_setup_entry(
 
 
 class _Base(CoordinatorEntity[VonatinfoCoordinator], SensorEntity):
+    """Common entity setup."""
+
     _attr_has_entity_name = True
     _attr_attribution = ATTRIBUTION
 
@@ -73,6 +75,7 @@ class NextDepartureSensor(_Base):
             "active": data.get("active", False),
             "updated": data.get("updated"),
             "departures": data.get("departures", []),
+            "news": data.get("news", []),
         }
 
 

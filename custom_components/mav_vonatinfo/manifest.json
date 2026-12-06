@@ -1,13 +1,20 @@
 {
   "domain": "mav_vonatinfo",
   "name": "MÁV Vonatinfó",
-  "codeowners": ["@christophv32"],
+  "codeowners": [
+    "@christophv32"
+  ],
   "config_flow": true,
-  "dependencies": ["frontend", "http"],
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
   "documentation": "https://github.com/christophv32/ha-mav-vonatinfo",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/christophv32/ha-mav-vonatinfo/issues",
-  "requirements": [],
-  "version": "0.1.0"
+  "requirements": [
+    "defusedxml==0.7.1"
+  ],
+  "version": "0.2.0"
 }

@@ -21,12 +21,15 @@ from .const import (
     CONF_ACTIVE_TO,
     CONF_COUNT,
     CONF_FROM,
+    CONF_NEWS_HOURS,
+    CONF_NEWS_KEYWORDS,
     CONF_SCAN_INTERVAL,
     CONF_TO,
     CONF_WORKDAYS_ONLY,
     DEFAULT_ACTIVE_FROM,
     DEFAULT_ACTIVE_TO,
     DEFAULT_COUNT,
+    DEFAULT_NEWS_HOURS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     MAX_SCAN_INTERVAL,
@@ -61,6 +64,16 @@ def _options_schema(defaults: dict[str, Any]) -> dict:
         vol.Required(
             CONF_WORKDAYS_ONLY, default=defaults.get(CONF_WORKDAYS_ONLY, False)
         ): selector.BooleanSelector(),
+        vol.Optional(
+            CONF_NEWS_KEYWORDS, default=defaults.get(CONF_NEWS_KEYWORDS, "")
+        ): selector.TextSelector(),
+        vol.Required(
+            CONF_NEWS_HOURS, default=defaults.get(CONF_NEWS_HOURS, DEFAULT_NEWS_HOURS)
+        ): selector.NumberSelector(
+            selector.NumberSelectorConfig(
+                min=0, max=48, unit_of_measurement="h", mode=selector.NumberSelectorMode.BOX
+            )
+        ),
     }
 
 

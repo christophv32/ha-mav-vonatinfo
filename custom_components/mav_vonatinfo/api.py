@@ -6,7 +6,7 @@ import logging
 
 import aiohttp
 
-from .const import API_URL, USER_AGENT
+from .const import API_URL, MAVINFORM_URL, USER_AGENT
 from .parser import BoardEntry, parse_board
 
 _LOGGER = logging.getLogger(__name__)
@@ -53,3 +53,15 @@ class VonatinfoClient:
         if not entries:
             raise StationNotFound(station)
         return raw, entries
+
+    async def async_get_news_feed(self) -> str:
+        """Raw MÁVINFORM RSS (the latest ~10 notices)."""
+        try:
+            async with asyncio.timeout(30):
+                resp = await self._session.get(
+                    MAVINFORM_URL, headers={"User-Agent": USER_AGENT}
+                )
+                resp.raise_for_status()
+                return await resp.text()
+        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+            raise VonatinfoError(f"MÁVINFORM request failed: {err}") from err
