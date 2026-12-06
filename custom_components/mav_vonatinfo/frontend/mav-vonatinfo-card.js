@@ -6,8 +6,9 @@
  *   title: Reggeli vonatok      # optional
  *   max_rows: 4                 # optional
  *   show_platform: true         # optional
+ *   show_news: true             # optional, MÁVINFORM notices under the list
  */
-const CARD_VERSION = "0.1.0";
+const CARD_VERSION = "0.2.0";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -26,7 +27,7 @@ const typeColor = (t) => {
 class MavVonatinfoCard extends HTMLElement {
   setConfig(config) {
     if (!config || !config.entity) throw new Error("Add meg az entity-t (a Következő indulás szenzort).");
-    this._config = { max_rows: 5, show_platform: true, ...config };
+    this._config = { max_rows: 5, show_platform: true, show_news: true, ...config };
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this._last = null;
   }
@@ -34,7 +35,9 @@ class MavVonatinfoCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const st = hass.states[this._config.entity];
-    const key = st ? st.last_updated + JSON.stringify(st.attributes.departures || []) : "none";
+    const key = st
+      ? st.last_updated + JSON.stringify(st.attributes.departures || []) + JSON.stringify(st.attributes.news || [])
+      : "none";
     if (key === this._last) return;
     this._last = key;
     this._render(st);
@@ -58,6 +61,22 @@ class MavVonatinfoCard extends HTMLElement {
     }
     if (delay < 0) return `<span class="pill ok">${delay} perc</span>`;
     return `<span class="pill ok">Pontos</span>`;
+  }
+
+  _news(a) {
+    if (!this._config.show_news || a.active === false || !Array.isArray(a.news)) return "";
+    if (!a.news.length) return `<div class="ok-line">✓ Nincs ismert zavar a vonalon</div>`;
+    return a.news
+      .slice(0, 2)
+      .map((n) => {
+        const t = n.published ? new Date(n.published) : null;
+        const when = t && !isNaN(t) ? t.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" }) : "";
+        const inner = `<ha-icon icon="mdi:alert"></ha-icon><div><b>MÁVINFORM${when ? " " + esc(when) : ""}:</b> ${esc(n.title)}${n.link ? ' <u>Részletek ›</u>' : ""}</div>`;
+        return n.link
+          ? `<a class="news" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+          : `<div class="news">${inner}</div>`;
+      })
+      .join("");
   }
 
   _render(st) {
@@ -96,7 +115,7 @@ class MavVonatinfoCard extends HTMLElement {
           .join("");
       }
       const upd = a.updated ? `<div class="upd">frissítve ${esc(String(a.updated).slice(11, 16))}</div>` : "";
-      body = `<div class="head"><ha-icon icon="mdi:train"></ha-icon><span>${esc(title)}</span>${upd}</div>${rows}`;
+      body = `<div class="head"><ha-icon icon="mdi:train"></ha-icon><span>${esc(title)}</span>${upd}</div>${rows}${this._news(a)}`;
     }
 
     this.shadowRoot.innerHTML = `
@@ -119,6 +138,11 @@ class MavVonatinfoCard extends HTMLElement {
         .pill.warn { background: rgba(255,152,0,.16); color: var(--warning-color, #ef8f00); }
         .pill.bad { background: rgba(244,67,54,.16); color: var(--error-color, #db4437); }
         .empty { opacity:.65; padding:8px 0; }
+        .news { display:flex; gap:8px; align-items:flex-start; margin-top:8px; padding:8px 10px; border-radius:12px;
+                background: rgba(255,152,0,.16); color: var(--warning-color, #ef8f00); font-size:12.5px; line-height:1.35;
+                text-decoration:none; }
+        .news ha-icon { --mdc-icon-size:18px; flex:none; }
+        .ok-line { margin-top:8px; font-size:12px; opacity:.55; }
       </style>
       <ha-card>${body}</ha-card>`;
   }
