@@ -11,9 +11,9 @@
           "scan_interval": "Update interval (minutes)",
           "active_from": "Poll from",
           "active_to": "Poll until",
-          "workdays_only": "Workdays only",
           "news_keywords": "MÁVINFORM keywords (optional)",
-          "news_hours": "MÁVINFORM: notices newer than (hours)"
+          "news_hours": "MÁVINFORM: notices newer than (hours)",
+          "days": "Poll on these days"
         },
         "data_description": {
           "from_station": "Exactly as on vonatinfo.mav.hu, e.g. Budapest-Nyugati",
@@ -21,13 +21,15 @@
           "scan_interval": "Please do not poll the MÁV server too often",
           "active_from": "No requests outside this time window",
           "news_keywords": "Comma-separated extra words, e.g. line codes like S70, Z50 or station names. Station names you entered (except Budapest termini) are always used.",
-          "news_hours": "Older notices are ignored. 0 turns MÁVINFORM off."
+          "news_hours": "Older notices are ignored. 0 turns MÁVINFORM off.",
+          "days": "No requests on unchecked days."
         }
       }
     },
     "error": {
       "station_not_found": "Station not found or its board is empty.",
-      "cannot_connect": "Could not reach vonatinfo.mav.hu."
+      "cannot_connect": "Could not reach vonatinfo.mav.hu.",
+      "no_days": "Select at least one day."
     },
     "abort": {
       "already_configured": "This route is already configured."
@@ -42,17 +44,21 @@
           "scan_interval": "Update interval (minutes)",
           "active_from": "Poll from",
           "active_to": "Poll until",
-          "workdays_only": "Workdays only",
           "news_keywords": "MÁVINFORM keywords (optional)",
-          "news_hours": "MÁVINFORM: notices newer than (hours)"
+          "news_hours": "MÁVINFORM: notices newer than (hours)",
+          "days": "Poll on these days"
         },
         "data_description": {
           "scan_interval": "Please do not poll the MÁV server too often",
           "active_from": "No requests outside this time window",
           "news_keywords": "Comma-separated extra words, e.g. line codes like S70, Z50 or station names. Station names you entered (except Budapest termini) are always used.",
-          "news_hours": "Older notices are ignored. 0 turns MÁVINFORM off."
+          "news_hours": "Older notices are ignored. 0 turns MÁVINFORM off.",
+          "days": "No requests on unchecked days."
         }
       }
+    },
+    "error": {
+      "no_days": "Select at least one day."
     }
   },
   "entity": {
@@ -67,6 +73,19 @@
     "binary_sensor": {
       "line_disruption": {
         "name": "Line disruption"
+      }
+    }
+  },
+  "selector": {
+    "days": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
       }
     }
   }

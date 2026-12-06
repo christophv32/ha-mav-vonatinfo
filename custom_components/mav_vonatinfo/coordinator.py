@@ -21,7 +21,6 @@ from .const import (
     CONF_NEWS_KEYWORDS,
     CONF_SCAN_INTERVAL,
     CONF_TO,
-    CONF_WORKDAYS_ONLY,
     DEFAULT_ACTIVE_FROM,
     DEFAULT_ACTIVE_TO,
     DEFAULT_COUNT,
@@ -31,6 +30,8 @@ from .const import (
     MIN_SCAN_INTERVAL,
     NEWS_REFRESH_MINUTES,
     TIMEZONE,
+    WEEKDAYS,
+    resolve_days,
 )
 from .news import default_keywords, parse_feed, relevant_news, split_keywords
 from .parser import build_departures, parse_board_date
@@ -57,7 +58,7 @@ class VonatinfoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.count: int = int(options.get(CONF_COUNT, DEFAULT_COUNT))
         self.active_from = _parse_time(options.get(CONF_ACTIVE_FROM), DEFAULT_ACTIVE_FROM)
         self.active_to = _parse_time(options.get(CONF_ACTIVE_TO), DEFAULT_ACTIVE_TO)
-        self.workdays_only: bool = bool(options.get(CONF_WORKDAYS_ONLY, False))
+        self.days: list[str] = resolve_days(options)
         self.client = VonatinfoClient(async_get_clientsession(hass))
         self.news_keywords: list[str] = default_keywords(
             self.from_station, self.to_station
@@ -79,7 +80,7 @@ class VonatinfoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
     def is_active(self, now: datetime) -> bool:
-        if self.workdays_only and now.weekday() >= 5:
+        if WEEKDAYS[now.weekday()] not in self.days:
             return False
         current = now.time()
         if self.active_from <= self.active_to:
