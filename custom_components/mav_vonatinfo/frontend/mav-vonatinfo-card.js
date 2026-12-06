@@ -7,11 +7,12 @@
  *   max_rows: 4                 # optional
  *   show_platform: true         # optional
  *   show_news: true             # optional, MÁVINFORM notices under the list
+ *   show_header: true           # optional, false hides the title row
  *   lines:                      # optional: line codes by train number or departure time
  *     "2510": S70
  *     "08:03": G70
  */
-const CARD_VERSION = "0.3.1";
+const CARD_VERSION = "0.3.2";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -38,7 +39,7 @@ const typeColor = (t) => {
 class MavVonatinfoCard extends HTMLElement {
   setConfig(config) {
     if (!config || !config.entity) throw new Error("Add meg az entity-t (a Következő indulás szenzort).");
-    this._config = { max_rows: 5, show_platform: true, show_news: true, ...config };
+    this._config = { max_rows: 5, show_platform: true, show_news: true, show_header: true, ...config };
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this._last = null;
   }
@@ -137,7 +138,10 @@ class MavVonatinfoCard extends HTMLElement {
           .join("");
       }
       const upd = a.updated ? `<div class="upd">frissítve ${esc(String(a.updated).slice(11, 16))}</div>` : "";
-      body = `<div class="head"><ha-icon icon="mdi:train"></ha-icon><span>${esc(title)}</span>${upd}</div>${rows}${this._news(a)}`;
+      const head = c.show_header === false
+        ? ""
+        : `<div class="head"><ha-icon icon="mdi:train"></ha-icon><span>${esc(title)}</span>${upd}</div>`;
+      body = `${head}<div class="${head ? "" : "nohead"}">${rows}${this._news(a)}</div>`;
     }
 
     this.shadowRoot.innerHTML = `
@@ -160,6 +164,7 @@ class MavVonatinfoCard extends HTMLElement {
         .pill.warn { background: rgba(255,152,0,.16); color: var(--warning-color, #ef8f00); }
         .pill.bad { background: rgba(244,67,54,.16); color: var(--error-color, #db4437); }
         .empty { opacity:.65; padding:8px 0; }
+        .nohead > .row:first-child { border-top: none; padding-top: 0; }
         .news { display:flex; gap:8px; align-items:flex-start; margin-top:8px; padding:8px 10px; border-radius:12px;
                 background: rgba(255,152,0,.16); color: var(--warning-color, #ef8f00); font-size:12.5px; line-height:1.35;
                 text-decoration:none; }
