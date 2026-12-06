@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MÁV Vonatinfó",
+        "description": "Állomás indulási táblája a vonatinfo.mav.hu alapján.",
+        "data": {
+          "from_station": "Indulási állomás",
+          "to_station": "Célállomás (opcionális)",
+          "count": "Megjelenített vonatok száma",
+          "scan_interval": "Frissítés gyakorisága (perc)",
+          "active_from": "Lekérdezés ettől",
+          "active_to": "Lekérdezés eddig",
+          "workdays_only": "Csak hétköznap"
+        },
+        "data_description": {
+          "from_station": "Pontosan úgy, ahogy a vonatinfo.mav.hu keresőjében szerepel, pl. Budapest-Nyugati",
+          "to_station": "Ha megadod, csak az ide is megálló vonatok jelennek meg, érkezési idővel",
+          "scan_interval": "Kérjük, ne kérdezd túl sűrűn a MÁV szerverét",
+          "active_from": "Ezen az időablakon kívül nincs lekérdezés"
+        }
+      }
+    },
+    "error": {
+      "station_not_found": "Az állomás nem található, vagy üres a táblája.",
+      "cannot_connect": "Nem sikerült elérni a vonatinfo.mav.hu oldalt."
+    },
+    "abort": {
+      "already_configured": "Ez az útvonal már be van állítva."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beállítások",
+        "data": {
+          "count": "Megjelenített vonatok száma",
+          "scan_interval": "Frissítés gyakorisága (perc)",
+          "active_from": "Lekérdezés ettől",
+          "active_to": "Lekérdezés eddig",
+          "workdays_only": "Csak hétköznap"
+        },
+        "data_description": {
+          "scan_interval": "Kérjük, ne kérdezd túl sűrűn a MÁV szerverét",
+          "active_from": "Ezen az időablakon kívül nincs lekérdezés"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_departure": {
+        "name": "Következő indulás"
+      },
+      "next_delay": {
+        "name": "Következő vonat késése"
+      }
+    }
+  }
+}
