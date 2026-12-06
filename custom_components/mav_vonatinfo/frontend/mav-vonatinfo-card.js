@@ -11,7 +11,7 @@
  *     "2510": S70
  *     "08:03": G70
  */
-const CARD_VERSION = "0.3.0";
+const CARD_VERSION = "0.3.1";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
