@@ -11,9 +11,9 @@
           "scan_interval": "Frissítés gyakorisága (perc)",
           "active_from": "Lekérdezés ettől",
           "active_to": "Lekérdezés eddig",
-          "workdays_only": "Csak hétköznap",
           "news_keywords": "MÁVINFORM kulcsszavak (opcionális)",
-          "news_hours": "MÁVINFORM: ennél frissebb hírek (óra)"
+          "news_hours": "MÁVINFORM: ennél frissebb hírek (óra)",
+          "days": "Lekérdezés ezeken a napokon"
         },
         "data_description": {
           "from_station": "Pontosan úgy, ahogy a vonatinfo.mav.hu keresőjében szerepel, pl. Budapest-Nyugati",
@@ -21,13 +21,15 @@
           "scan_interval": "Kérjük, ne kérdezd túl sűrűn a MÁV szerverét",
           "active_from": "Ezen az időablakon kívül nincs lekérdezés",
           "news_keywords": "Vesszővel elválasztva, pl. vonalszámok (S70, Z50) vagy további állomásnevek. A megadott állomásneveket (a budapesti végállomások kivételével) mindig figyeli.",
-          "news_hours": "Az ennél régebbi híreket nem veszi figyelembe. 0 = MÁVINFORM kikapcsolva."
+          "news_hours": "Az ennél régebbi híreket nem veszi figyelembe. 0 = MÁVINFORM kikapcsolva.",
+          "days": "A ki nem jelölt napokon nincs lekérdezés."
         }
       }
     },
     "error": {
       "station_not_found": "Az állomás nem található, vagy üres a táblája.",
-      "cannot_connect": "Nem sikerült elérni a vonatinfo.mav.hu oldalt."
+      "cannot_connect": "Nem sikerült elérni a vonatinfo.mav.hu oldalt.",
+      "no_days": "Legalább egy napot jelölj ki."
     },
     "abort": {
       "already_configured": "Ez az útvonal már be van állítva."
@@ -42,17 +44,21 @@
           "scan_interval": "Frissítés gyakorisága (perc)",
           "active_from": "Lekérdezés ettől",
           "active_to": "Lekérdezés eddig",
-          "workdays_only": "Csak hétköznap",
           "news_keywords": "MÁVINFORM kulcsszavak (opcionális)",
-          "news_hours": "MÁVINFORM: ennél frissebb hírek (óra)"
+          "news_hours": "MÁVINFORM: ennél frissebb hírek (óra)",
+          "days": "Lekérdezés ezeken a napokon"
         },
         "data_description": {
           "scan_interval": "Kérjük, ne kérdezd túl sűrűn a MÁV szerverét",
           "active_from": "Ezen az időablakon kívül nincs lekérdezés",
           "news_keywords": "Vesszővel elválasztva, pl. vonalszámok (S70, Z50) vagy további állomásnevek. A megadott állomásneveket (a budapesti végállomások kivételével) mindig figyeli.",
-          "news_hours": "Az ennél régebbi híreket nem veszi figyelembe. 0 = MÁVINFORM kikapcsolva."
+          "news_hours": "Az ennél régebbi híreket nem veszi figyelembe. 0 = MÁVINFORM kikapcsolva.",
+          "days": "A ki nem jelölt napokon nincs lekérdezés."
         }
       }
+    },
+    "error": {
+      "no_days": "Legalább egy napot jelölj ki."
     }
   },
   "entity": {
@@ -67,6 +73,19 @@
     "binary_sensor": {
       "line_disruption": {
         "name": "Zavar a vonalon"
+      }
+    }
+  },
+  "selector": {
+    "days": {
+      "options": {
+        "mon": "Hétfő",
+        "tue": "Kedd",
+        "wed": "Szerda",
+        "thu": "Csütörtök",
+        "fri": "Péntek",
+        "sat": "Szombat",
+        "sun": "Vasárnap"
       }
     }
   }
