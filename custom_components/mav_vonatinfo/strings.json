@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MÁV Vonatinfó",
+        "description": "Station departure board from vonatinfo.mav.hu.",
+        "data": {
+          "from_station": "From station",
+          "to_station": "To station (optional)",
+          "count": "Number of departures",
+          "scan_interval": "Update interval (minutes)",
+          "active_from": "Poll from",
+          "active_to": "Poll until",
+          "workdays_only": "Workdays only"
+        },
+        "data_description": {
+          "from_station": "Exactly as on vonatinfo.mav.hu, e.g. Budapest-Nyugati",
+          "to_station": "If set, only trains that also stop here are shown, with arrival time",
+          "scan_interval": "Please do not poll the MÁV server too often",
+          "active_from": "No requests outside this time window"
+        }
+      }
+    },
+    "error": {
+      "station_not_found": "Station not found or its board is empty.",
+      "cannot_connect": "Could not reach vonatinfo.mav.hu."
+    },
+    "abort": {
+      "already_configured": "This route is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "count": "Number of departures",
+          "scan_interval": "Update interval (minutes)",
+          "active_from": "Poll from",
+          "active_to": "Poll until",
+          "workdays_only": "Workdays only"
+        },
+        "data_description": {
+          "scan_interval": "Please do not poll the MÁV server too often",
+          "active_from": "No requests outside this time window"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_departure": {
+        "name": "Next departure"
+      },
+      "next_delay": {
+        "name": "Next train delay"
+      }
+    }
+  }
+}
