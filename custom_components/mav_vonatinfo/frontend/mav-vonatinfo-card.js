@@ -7,11 +7,22 @@
  *   max_rows: 4                 # optional
  *   show_platform: true         # optional
  *   show_news: true             # optional, MÁVINFORM notices under the list
+ *   lines:                      # optional: line codes by train number or departure time
+ *     "2510": S70
+ *     "08:03": G70
  */
-const CARD_VERSION = "0.2.0";
+const CARD_VERSION = "0.3.0";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const lineColor = (l) => {
+  const p = (l || "").trim().charAt(0).toUpperCase();
+  if (p === "G") return "#ef8f00";
+  if (p === "Z") return "#2e7d32";
+  if (p === "S") return "#1e88e5";
+  return "#6d4c9f";
+};
 
 const typeColor = (t) => {
   const raw = t || "";
@@ -52,6 +63,11 @@ class MavVonatinfoCard extends HTMLElement {
       (e) => e.startsWith("sensor.") && Array.isArray(hass.states[e].attributes.departures)
     );
     return { entity: entity || "" };
+  }
+
+  _line(d) {
+    const map = this._config.lines || {};
+    return map[d.train_number] ?? map[d.departure] ?? null;
   }
 
   _status(delay) {
@@ -107,7 +123,13 @@ class MavVonatinfoCard extends HTMLElement {
             const plat = c.show_platform && d.platform ? `<span class="dim"> · ${esc(d.platform)}. vágány</span>` : "";
             return `<div class="row">
               <div class="time">${time}</div>
-              <span class="badge" style="background:${typeColor(d.train_type)}" title="${esc(d.train_number)}">${esc(d.train_type || d.train_number)}</span>
+              ${(() => {
+                const line = this._line(d);
+                const tip = `${d.train_number} ${d.train_type || ""}`.trim();
+                return line
+                  ? `<span class="badge" style="background:${lineColor(String(line))}" title="${esc(tip)}">${esc(line)}</span>`
+                  : `<span class="badge" style="background:${typeColor(d.train_type)}" title="${esc(tip)}">${esc(d.train_type || d.train_number)}</span>`;
+              })()}
               <div class="where">${where}${plat}</div>
               ${this._status(d.delay || 0)}
             </div>`;
