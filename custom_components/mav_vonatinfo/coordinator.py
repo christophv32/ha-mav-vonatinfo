@@ -28,6 +28,7 @@ from .const import (
     DEFAULT_NEWS_HOURS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    MIN_SCAN_INTERVAL,
     NEWS_REFRESH_MINUTES,
     TIMEZONE,
 )
@@ -70,7 +71,10 @@ class VonatinfoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER,
             name=f"{DOMAIN} {self.from_station}",
             update_interval=timedelta(
-                minutes=int(options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+                minutes=max(
+                    MIN_SCAN_INTERVAL,
+                    int(options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)),
+                )
             ),
         )
 

@@ -46,7 +46,10 @@ def _options_schema(defaults: dict[str, Any]) -> dict:
         ),
         vol.Required(
             CONF_SCAN_INTERVAL,
-            default=defaults.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+            default=max(
+                MIN_SCAN_INTERVAL,
+                int(defaults.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)),
+            ),
         ): selector.NumberSelector(
             selector.NumberSelectorConfig(
                 min=MIN_SCAN_INTERVAL,

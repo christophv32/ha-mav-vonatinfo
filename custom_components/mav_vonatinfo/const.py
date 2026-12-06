@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "mav_vonatinfo"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 API_URL = "https://vonatinfo.mav.hu/map.aspx/getData"
 USER_AGENT = f"Mozilla/5.0 (compatible; HomeAssistant-mav_vonatinfo/{VERSION})"
@@ -17,7 +17,7 @@ CONF_COUNT = "count"
 CONF_WORKDAYS_ONLY = "workdays_only"
 
 DEFAULT_SCAN_INTERVAL = 5  # minutes
-MIN_SCAN_INTERVAL = 2
+MIN_SCAN_INTERVAL = 5
 MAX_SCAN_INTERVAL = 60
 DEFAULT_ACTIVE_FROM = "05:00:00"
 DEFAULT_ACTIVE_TO = "23:00:00"
