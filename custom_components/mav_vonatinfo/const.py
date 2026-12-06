@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "mav_vonatinfo"
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 
 API_URL = "https://vonatinfo.mav.hu/map.aspx/getData"
 USER_AGENT = f"Mozilla/5.0 (compatible; HomeAssistant-mav_vonatinfo/{VERSION})"
