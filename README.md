@@ -71,6 +71,7 @@ max_rows: 4                 # opcionális, alap: 5
 show_platform: true         # opcionális
 show_news: true             # opcionális, MÁVINFORM-hírek a lista alatt
 show_header: true           # opcionális, false = a fejléc (cím és frissítési idő) elrejtése
+show_background: true       # opcionális, false = átlátszó kártya (háttér, keret és árnyék nélkül)
 lines:                      # opcionális: viszonylatjelzés vonatszám vagy indulási idő szerint
   "2510": S71
   "07:50": G71
