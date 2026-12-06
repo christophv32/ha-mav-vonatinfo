@@ -7,7 +7,7 @@ Egy állomás következő induló vonatait mutatja késéssel és vágánnyal, a
 
 ![MÁV Vonatinfó kártya](images/card.png)
 
-> ⚠️ **Nem hivatalos integráció.** A MÁV-hoz semmilyen formában nem kötődik. A vonatinfó oldal belső, nem dokumentált végpontját használja, ami bármikor megváltozhat. Kérjük, ne állíts be túl sűrű frissítést: az alapérték 5 perc, és csak a megadott időablakban kérdez le.
+> ⚠️ **Nem hivatalos integráció.** A MÁV-hoz semmilyen formában nem kötődik. A vonatinfó oldal belső, nem dokumentált végpontját használja, ami bármikor megváltozhat. A frissítés legfeljebb 5 percenként történik, és csak a megadott időablakban. Ha a MÁV kéri, a projektet leveszem.
 
 ## Tudnivalók
 
@@ -39,7 +39,7 @@ Másold a `custom_components/mav_vonatinfo` mappát a Home Assistant `config/cus
 | Indulási állomás | Pontosan úgy, ahogy a vonatinfó keresőjében szerepel, pl. `Budapest-Nyugati` |
 | Célállomás (opcionális) | Pl. `Fót`. Ha megadod, csak az oda is eljutó vonatok jelennek meg, érkezési idővel. |
 | Megjelenített vonatok száma | 1–10 |
-| Frissítés gyakorisága | 2–60 perc, alapérték 5 |
+| Frissítés gyakorisága | 5–60 perc, alapérték 5 |
 | Lekérdezés ettől / eddig | Ezen az időablakon kívül nincs lekérdezés (pl. 05:00–23:00) |
 | Csak hétköznap | Hétvégén nem kérdez le |
 | MÁVINFORM kulcsszavak | Vesszővel elválasztva, pl. `S70, Z70, Göd` (opcionális) |
@@ -135,7 +135,7 @@ actions:
 
 ## English
 
-Unofficial Home Assistant integration showing upcoming departures (with delay and platform) for a Hungarian railway station, based on the public vonatinfo.mav.hu board. Optionally filter to trains that also call at a destination station. Includes a bundled Lovelace card (`custom:mav-vonatinfo-card`). Install via HACS as a custom repository (category: Integration), then add it under Settings → Devices & services. Please keep the polling interval reasonable.
+Unofficial Home Assistant integration showing upcoming departures (with delay and platform) for a Hungarian railway station, based on the public vonatinfo.mav.hu board. Optionally filter to trains that also call at a destination station. Includes a bundled Lovelace card (`custom:mav-vonatinfo-card`). Install via HACS as a custom repository (category: Integration), then add it under Settings → Devices & services. Polling is limited to once every 5 minutes at most. If MÁV asks, the project will be taken down.
 
 ## Licenc
 
