@@ -8,11 +8,12 @@
  *   show_platform: true         # optional
  *   show_news: true             # optional, MÁVINFORM notices under the list
  *   show_header: true           # optional, false hides the title row
+ *   show_background: true       # optional, false = transparent card (no background, border, shadow)
  *   lines:                      # optional: line codes by train number or departure time
  *     "2510": S70
  *     "08:03": G70
  */
-const CARD_VERSION = "0.3.2";
+const CARD_VERSION = "0.3.3";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -39,7 +40,7 @@ const typeColor = (t) => {
 class MavVonatinfoCard extends HTMLElement {
   setConfig(config) {
     if (!config || !config.entity) throw new Error("Add meg az entity-t (a Következő indulás szenzort).");
-    this._config = { max_rows: 5, show_platform: true, show_news: true, show_header: true, ...config };
+    this._config = { max_rows: 5, show_platform: true, show_news: true, show_header: true, show_background: true, ...config };
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this._last = null;
   }
@@ -147,6 +148,9 @@ class MavVonatinfoCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         ha-card { padding: 16px; }
+        ${c.show_background === false
+          ? "ha-card { background: none; box-shadow: none; border: none; --ha-card-border-width: 0; --ha-card-box-shadow: none; }"
+          : ""}
         .head { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:500; margin-bottom:6px; }
         .head ha-icon { color: var(--primary-color); --mdc-icon-size: 20px; }
         .upd { margin-left:auto; font-size:11px; opacity:.55; font-weight:400; }
