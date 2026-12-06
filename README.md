@@ -13,7 +13,7 @@ Egy állomás következő induló vonatait mutatja késéssel és vágánnyal, a
 
 - **Honnan → hova:** a vonatinfó csak a végállomást mutatja, a köztes megállókat nem. Ezért célállomás megadásakor az integráció mindkét állomás tábláját lekéri, és vonatszám alapján párosítja őket. Így például a Budapest-Nyugati → Fót irányban csak a Fóton is megálló vonatok jelennek meg.
 - **Késés:** a vonatinfó által közölt várható indulás és a menetrend szerinti idő különbsége.
-- **Viszonylatjelzés (S70, G43 stb.):** a forrás nem tartalmazza, ezért a kártya a vonat típusát mutatja (személy, zónázó, IC, nevesített vonatok).
+- **Viszonylatjelzés (S70, G43 stb.):** a forrás nem tartalmazza, ezért a kártya alapból a vonat típusát mutatja (személy, zónázó, IC, nevesített vonatok). A saját vonataidhoz a kártya `lines` beállításával megadhatod a jelzést (lásd lent).
 - **Napváltás:** az állomás táblája az aktuális napra szól, éjfél után az új nap vonatai jelennek meg.
 - **MÁVINFORM:** a MÁV hírfolyamából (a legutóbbi kb. 10 hír) azokat mutatja, amelyek címe a megadott állomásnevek vagy kulcsszavak valamelyikével kezdődő szót tartalmaz. A „Cegléd” így a „ceglédi vonalon” alakot is megtalálja. A budapesti végállomásokat alapból nem figyeli, mert szinte minden hírben szerepelnek. A vonalszámokat (pl. `S70`, `Z50`) érdemes kulcsszóként megadni. A hírfolyamot legfeljebb 10 percenként kérdezi le.
 
@@ -70,7 +70,12 @@ title: Reggeli vonatok      # opcionális
 max_rows: 4                 # opcionális, alap: 5
 show_platform: true         # opcionális
 show_news: true             # opcionális, MÁVINFORM-hírek a lista alatt
+lines:                      # opcionális: viszonylatjelzés vonatszám vagy indulási idő szerint
+  "2510": S71
+  "07:50": G71
 ```
+
+A `lines` alatt vonatszámot (pl. `"2510"`) vagy menetrend szerinti indulási időt (pl. `"07:50"`) adhatsz meg. Az idézőjel fontos, különben a YAML számként vagy időként értelmezi. A jelvény színe a jelzés első betűjéhez igazodik: G = narancs, S = kék, Z = zöld. Ahol nincs megadva jelzés, a kártya a vonat típusát mutatja.
 
 Az entitás pontos nevét az integráció eszközoldalán találod.
 
