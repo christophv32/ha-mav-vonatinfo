@@ -3,7 +3,7 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
 [![Validate](https://github.com/christophv32/ha-mav-vonatinfo/actions/workflows/validate.yml/badge.svg)](https://github.com/christophv32/ha-mav-vonatinfo/actions/workflows/validate.yml)
 
-Egy állomás következő induló vonatait mutatja késéssel és vágánnyal, a MÁV nyilvános [vonatinfo.mav.hu](https://vonatinfo.mav.hu/) oldala alapján. Ha célállomást is megadsz, csak azokat a vonatokat látod, amelyek oda is eljutnak, a várható érkezési idővel együtt. Dashboard-kártya is jár hozzá, külön telepítés nélkül.
+Egy állomás következő induló vonatait mutatja késéssel és vágánnyal, a MÁV nyilvános [vonatinfo.mav.hu](https://vonatinfo.mav.hu/) oldala alapján. A [MÁVINFORM](https://www.mavcsoport.hu/mavinform) híreiből jelzi, ha gond van a vonalon. Ha célállomást is megadsz, csak azokat a vonatokat látod, amelyek oda is eljutnak, a várható érkezési idővel együtt. Dashboard-kártya is jár hozzá, külön telepítés nélkül.
 
 ![MÁV Vonatinfó kártya](images/card.png)
 
@@ -15,6 +15,7 @@ Egy állomás következő induló vonatait mutatja késéssel és vágánnyal, a
 - **Késés:** a vonatinfó által közölt várható indulás és a menetrend szerinti idő különbsége.
 - **Viszonylatjelzés (S70, G43 stb.):** a forrás nem tartalmazza, ezért a kártya a vonat típusát mutatja (személy, zónázó, IC, nevesített vonatok).
 - **Napváltás:** az állomás táblája az aktuális napra szól, éjfél után az új nap vonatai jelennek meg.
+- **MÁVINFORM:** a MÁV hírfolyamából (a legutóbbi kb. 10 hír) azokat mutatja, amelyek címe a megadott állomásnevek vagy kulcsszavak valamelyikével kezdődő szót tartalmaz. A „Cegléd” így a „ceglédi vonalon” alakot is megtalálja. A budapesti végállomásokat alapból nem figyeli, mert szinte minden hírben szerepelnek. A vonalszámokat (pl. `S70`, `Z50`) érdemes kulcsszóként megadni. A hírfolyamot legfeljebb 10 percenként kérdezi le.
 
 ## Telepítés
 
@@ -41,17 +42,22 @@ Másold a `custom_components/mav_vonatinfo` mappát a Home Assistant `config/cus
 | Frissítés gyakorisága | 2–60 perc, alapérték 5 |
 | Lekérdezés ettől / eddig | Ezen az időablakon kívül nincs lekérdezés (pl. 05:00–23:00) |
 | Csak hétköznap | Hétvégén nem kérdez le |
+| MÁVINFORM kulcsszavak | Vesszővel elválasztva, pl. `S70, Z70, Göd` (opcionális) |
+| MÁVINFORM: ennél frissebb hírek | Órában, alapérték 6; `0` = kikapcsolva |
 
 Egy útvonal egy bejegyzés. Ha oda- és visszairányt is figyelnél, add hozzá kétszer, fordított állomásokkal (pl. reggelre és délutánra külön időablakkal). A beállítások utólag is módosíthatók az integráció **Configure** gombjával.
 
 ## Entitások
 
-Útvonalanként két szenzor jön létre:
+Útvonalanként három entitás jön létre:
 
 | Szenzor | Állapot | Attribútumok |
 | --- | --- | --- |
 | **Következő indulás** | A következő vonat várható indulása (időbélyeg) | `departures` lista: `train_number`, `train_type`, `departure`, `departure_expected`, `delay`, `platform`, `destination`, `arrival`, `arrival_expected` |
 | **Következő vonat késése** | A következő vonat késése percben | vonatszám, típus, menetrend szerinti és várható indulás |
+| **Zavar a vonalon** (binary sensor) | `on`, ha van friss, az útvonalat érintő MÁVINFORM-hír | `title`, `link`, `published`, `keywords`, `news` lista |
+
+A Következő indulás szenzor `news` attribútumában is benne vannak a releváns hírek, ezt használja a kártya.
 
 ## Dashboard-kártya
 
@@ -63,6 +69,7 @@ entity: sensor.budapest_nyugati_fot_kovetkezo_indulas
 title: Reggeli vonatok      # opcionális
 max_rows: 4                 # opcionális, alap: 5
 show_platform: true         # opcionális
+show_news: true             # opcionális, MÁVINFORM-hírek a lista alatt
 ```
 
 Az entitás pontos nevét az integráció eszközoldalán találod.
@@ -83,6 +90,28 @@ actions:
         A {{ state_attr(trigger.entity_id, 'departure') }}-es vonat
         +{{ states(trigger.entity_id) }} percet késik,
         várható indulás: {{ state_attr(trigger.entity_id, 'departure_expected') }}.
+```
+
+## Példa: értesítés MÁVINFORM-hírről
+
+```yaml
+alias: Zavar a vonalon
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.budapest_nyugati_fot_zavar_a_vonalon
+    to: "on"
+  - trigger: state
+    entity_id: binary_sensor.budapest_nyugati_fot_zavar_a_vonalon
+    attribute: title
+conditions:
+  - condition: state
+    entity_id: binary_sensor.budapest_nyugati_fot_zavar_a_vonalon
+    state: "on"
+actions:
+  - action: notify.notify
+    data:
+      title: "🚆 MÁVINFORM"
+      message: "{{ state_attr('binary_sensor.budapest_nyugati_fot_zavar_a_vonalon', 'title') }}"
 ```
 
 ## Hibakeresés
