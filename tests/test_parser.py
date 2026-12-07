@@ -96,3 +96,29 @@ def test_limit_and_midnight_delay():
     assert len(parser.build_departures(rows, None, now_minutes=0, limit=2)) == 2
     assert parser.delay_minutes("23:58", "00:03") == 5
     assert parser.delay_minutes("00:02", "23:59") == -3
+
+
+HALT_BOARD = HEADER + """
+    <tr valign="top" class="row_odd" >
+      <td>00:54<br><span style="color:red">00:55</span></td>
+      <td>00:55<br><span style="color:red">00:56</span></td>
+      <td style="&#xA; color:#000000"><a >2510</a> személy <br>00:15 Budapest-Nyugati -- Szob 01:30</td>
+    </tr>
+    <tr valign="top" class="row_even" >
+      <td>07:50</td>
+      <td>07:51</td>
+      <td style="&#xA; color:#000000"><a >2537</a>
+         gyorsított <br>06:57 Szob -- Budapest-Nyugati 08:25</td>
+    </tr>
+</table>"""
+
+
+def test_halt_without_platform_column():
+    """Halts (megállóhely, e.g. Ivacs) have only 3 columns: no platform."""
+    rows = parser.parse_board(HALT_BOARD)
+    assert [r.train_number for r in rows] == ["2510", "2537"]
+    assert rows[0].platform is None
+    assert (rows[0].departure, rows[0].departure_expected) == ("00:55", "00:56")
+    assert rows[1].train_type == "gyorsított" and rows[1].destination == "Budapest-Nyugati"
+    deps = parser.build_departures(rows, None, now_minutes=7 * 60, limit=5)
+    assert [d["train_number"] for d in deps] == ["2537"] and deps[0]["platform"] is None
