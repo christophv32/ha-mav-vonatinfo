@@ -100,13 +100,15 @@ def parse_board(board_html: str) -> list[BoardEntry]:
     entries: list[BoardEntry] = []
     for row in _ROW_RE.findall(board_html):
         cells = _CELL_RE.findall(row)
-        if len(cells) < 4:
+        # Stations: arrival | departure | platform | train.
+        # Halts (megállóhely, e.g. Ivacs) have no platform column: arrival | departure | train.
+        if len(cells) < 3:
             continue
         arr, arr_exp = _times(cells[0])
         dep, dep_exp = _times(cells[1])
-        platform = _text(cells[2]) or None
+        platform = _text(cells[2]) or None if len(cells) >= 4 else None
 
-        info = cells[3]
+        info = cells[-1]
         number_match = _TRAIN_NO_RE.search(info)
         train_number = _text(number_match.group(1)) if number_match else ""
         info_lines = [line.strip() for line in _text(info).split("\n") if line.strip()]

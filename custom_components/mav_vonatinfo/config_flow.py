@@ -131,10 +131,13 @@ class VonatinfoConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_FROM): selector.TextSelector(),
-                vol.Optional(CONF_TO, default=""): selector.TextSelector(),
+                vol.Optional(CONF_TO): selector.TextSelector(),
                 **_options_schema(user_input or {}),
             }
         )
+        if user_input:
+            # keep what the user typed when the form is shown again with an error
+            schema = self.add_suggested_values_to_schema(schema, user_input)
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
     @staticmethod
