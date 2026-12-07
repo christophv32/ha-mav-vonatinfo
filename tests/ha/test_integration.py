@@ -142,6 +142,9 @@ async def test_unknown_station(hass: HomeAssistant, mock_api, no_frontend):
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"from_station": "station_not_found"}
+    # the typed station name is kept in the re-shown form
+    fields = {str(k): k for k in result["data_schema"].schema}
+    assert fields["from_station"].description["suggested_value"] == "Nincsilyen"
 
 
 async def test_no_days_selected(hass: HomeAssistant, mock_api, no_frontend):
