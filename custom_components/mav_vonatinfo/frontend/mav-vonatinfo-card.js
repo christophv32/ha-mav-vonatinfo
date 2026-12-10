@@ -9,11 +9,12 @@
  *   show_news: true             # optional, MÁVINFORM notices under the list
  *   show_header: true           # optional, false hides the title row
  *   show_background: true       # optional, false = transparent card (no background, border, shadow)
+ *   bkk_style: false            # optional, true = BKK-style display (dark rows, white outlined text)
  *   lines:                      # optional: line codes by train number or departure time
  *     "2510": S70
  *     "08:03": G70
  */
-const CARD_VERSION = "0.4.1";
+const CARD_VERSION = "0.4.2";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -89,9 +90,11 @@ class MavVonatinfoCard extends HTMLElement {
       .map((n) => {
         const t = n.published ? new Date(n.published) : null;
         const when = t && !isNaN(t) ? t.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" }) : "";
-        const inner = `<ha-icon icon="mdi:alert"></ha-icon><div><b>MÁVINFORM${when ? " " + esc(when) : ""}:</b> ${esc(n.title)}${n.link ? ' <u>Részletek ›</u>' : ""}</div>`;
-        return n.link
-          ? `<a class="news" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+        // only http(s) links, so a bad feed entry can't inject javascript: URLs
+        const link = typeof n.link === "string" && /^https?:\/\//i.test(n.link) ? n.link : null;
+        const inner = `<ha-icon icon="mdi:alert"></ha-icon><div><b>MÁVINFORM${when ? " " + esc(when) : ""}:</b> ${esc(n.title)}${link ? ' <u>Részletek ›</u>' : ""}</div>`;
+        return link
+          ? `<a class="news" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
           : `<div class="news">${inner}</div>`;
       })
       .join("");
@@ -174,6 +177,26 @@ class MavVonatinfoCard extends HTMLElement {
                 text-decoration:none; }
         .news ha-icon { --mdc-icon-size:18px; flex:none; }
         .ok-line { margin-top:8px; font-size:12px; opacity:.55; }
+        ${c.bkk_style ? `
+        /* BKK-style display: transparent card, dark rows, white outlined text */
+        ha-card { padding:0 !important; background:transparent !important; box-shadow:none !important;
+                  border:0 !important; border-radius:0 !important; color:#fff; }
+        .head, .time, .where, .empty, .news, .ok-line {
+          color:#fff; text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+        .row { box-sizing:border-box; min-height:34px; margin:0 0 2px; padding:6px 8px; gap:9px;
+               background:rgba(0,0,0,.76); border:0; color:#fff; }
+        .time, .where { font-weight:700; }
+        .time { min-width:76px; }
+        .new { font-size:16px; font-weight:700; }
+        .old { color:#fff; }
+        .where { font-size:12px; }
+        .dim { color:#fff; opacity:.8; }
+        .badge { border-radius:2px; padding:3px 7px; font-size:10px; }
+        .pill { border-radius:2px; padding:3px 6px; font-weight:700; font-size:10px; }
+        .empty { padding:7px 8px; margin-bottom:2px; background:rgba(0,0,0,.68); font-weight:700; opacity:1; }
+        .news { margin-top:2px; padding:7px 8px; border-radius:0; background:rgba(0,0,0,.68); }
+        .ok-line { margin-top:2px; padding:7px 8px; background:rgba(0,0,0,.45); opacity:1; }
+        .nohead > .row:first-child { padding-top:6px; }` : ""}
       </style>
       <ha-card>${body}</ha-card>`;
   }
