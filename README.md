@@ -72,6 +72,7 @@ show_platform: true         # opcionális
 show_news: true             # opcionális, MÁVINFORM-hírek a lista alatt
 show_header: true           # opcionális, false = a fejléc (cím és frissítési idő) elrejtése
 show_background: true       # opcionális, false = átlátszó kártya (háttér, keret és árnyék nélkül)
+bkk_style: false            # opcionális, true = BKK-kijelző stílus (sötét sorok, fehér körvonalas szöveg)
 lines:                      # opcionális: viszonylatjelzés vonatszám vagy indulási idő szerint
   "2510": S71
   "07:50": G71
