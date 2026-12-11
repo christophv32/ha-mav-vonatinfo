@@ -72,7 +72,7 @@ show_platform: true         # opcionális
 show_news: true             # opcionális, MÁVINFORM-hírek a lista alatt
 show_header: true           # opcionális, false = a fejléc (cím és frissítési idő) elrejtése
 show_background: true       # opcionális, false = átlátszó kártya (háttér, keret és árnyék nélkül)
-bkk_style: false            # opcionális, true = BKK-kijelző stílus (sötét sorok, fehér körvonalas szöveg)
+style: default              # opcionális: default | bkk | bkk_led | bkk_futar (lásd lent)
 lines:                      # opcionális: viszonylatjelzés vonatszám vagy indulási idő szerint
   "2510": S71
   "07:50": G71
@@ -81,6 +81,35 @@ lines:                      # opcionális: viszonylatjelzés vonatszám vagy ind
 A `lines` alatt vonatszámot (pl. `"2510"`) vagy menetrend szerinti indulási időt (pl. `"07:50"`) adhatsz meg. Az idézőjel fontos, különben a YAML számként vagy időként értelmezi. A jelvény színe a jelzés első betűjéhez igazodik: G = narancs, S = kék, Z = zöld. Ahol nincs megadva jelzés, a kártya a vonat típusát mutatja.
 
 Az entitás pontos nevét az integráció eszközoldalán találod.
+
+### BKK-stílusok
+
+A `style` opcióval a kártya BKK-kijelzőnek is öltözhet:
+
+| `style` | Kinézet |
+|---|---|
+| `default` | a megszokott Home Assistant-kártya |
+| `bkk` | sötét sorok, fehér körvonalas szöveg, átlátszó háttér (a régi `bkk_style: true` is ezt adja) |
+| `bkk_led` | narancssárga LED-es megállói kijelző: vonal, irány, indulásig hátralévő percek, a MÁVINFORM-hír futószövegként |
+| `bkk_futar` | kék FUTÁR utastájékoztató képernyő: állomásnév és óra, váltakozó színű sorok, percek, vágány, hír futósávban |
+
+![BKK LED és FUTÁR stílus](images/bkk-styles.png)
+
+```yaml
+type: custom:mav-vonatinfo-card
+entity: sensor.budapest_nyugati_fot_kovetkezo_indulas
+style: bkk_futar
+lines:
+  "2510": S70
+```
+
+A két kijelzős stílusban:
+
+- az idő percben számol vissza (`9'`); ami egy órán túl indul, annak az indulási idejét látod (`09:03`);
+- a most induló vonatnál villog a jelzés: LED-en nyíl, FUTÁR-on két zöld pötty;
+- késésnél a percek már a várható indulásra vonatkoznak, mellette `+5` jelzi a késést;
+- a `title` az állomásnév helyére kerül, a `show_header: false` elrejti a fejlécet (és a LED-es lábsort);
+- a `show_platform: false` a FUTÁR-on elrejti a vágány oszlopot.
 
 ## Példa: értesítés késésről
 
