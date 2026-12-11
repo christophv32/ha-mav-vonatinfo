@@ -93,7 +93,12 @@ A `style` opcióval a kártya BKK-kijelzőnek is öltözhet:
 | `bkk_led` | narancssárga LED-es megállói kijelző: vonal, irány, indulásig hátralévő percek, a MÁVINFORM-hír futószövegként |
 | `bkk_futar` | kék FUTÁR utastájékoztató képernyő: állomásnév és óra, váltakozó színű sorok, percek, vágány, hír futósávban |
 
-![BKK LED és FUTÁR stílus](images/bkk-styles.png)
+A két kijelzős stílust a BKK valódi kijelzői ihlették:
+
+| Eredeti BKK-kijelző | A kártya |
+|---|---|
+| ![BKK LED-es megállói kijelző](images/bkk-led-kijelzo.jpg) | ![style: bkk_led](images/card-bkk-led.png)<br>`style: bkk_led` |
+| ![BKK FUTÁR utastájékoztató képernyő](images/bkk-futar-kijelzo.jpg) | ![style: bkk_futar](images/card-bkk-futar.png)<br>`style: bkk_futar` |
 
 ```yaml
 type: custom:mav-vonatinfo-card
