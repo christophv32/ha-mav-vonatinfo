@@ -7,6 +7,13 @@ Egy állomás következő induló vonatait mutatja késéssel és vágánnyal, a
 
 ![MÁV Vonatinfó kártya](images/card.png)
 
+BKK-kijelző stílusban is kérheted ([részletek](#bkk-stílusok)): `style: bkk_led` és `style: bkk_futar`
+
+<p>
+  <img src="images/card-bkk-led.png" alt="style: bkk_led" width="49%">
+  <img src="images/card-bkk-futar.png" alt="style: bkk_futar" width="49%">
+</p>
+
 > ⚠️ **Nem hivatalos integráció.** A MÁV-hoz semmilyen formában nem kötődik. A vonatinfó oldal belső, nem dokumentált végpontját használja, ami bármikor megváltozhat. A frissítés legfeljebb 5 percenként történik, és csak a megadott időablakban. Ha a MÁV kéri, a projektet leveszem.
 
 ## Tudnivalók
